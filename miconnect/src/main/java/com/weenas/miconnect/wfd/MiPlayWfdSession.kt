@@ -46,6 +46,26 @@ internal class MiPlayWfdSession(
         if (reason != null) Log.i(TAG, "WFD session ending: $reason")
     }
 
+    /** Sends an RTSP TEARDOWN before closing WFD sockets when the receiver ends playback. */
+    fun teardown(reason: String? = null) {
+        if (!stopped.compareAndSet(false, true)) return
+        runCatching {
+            val socket = rtsp
+            val session = rtspSession
+            if (socket != null && !socket.isClosed && session != null) {
+                writeRequest(
+                    BufferedOutputStream(socket.getOutputStream()),
+                    "TEARDOWN $wfdUri/streamid=0",
+                    TEARDOWN_CSEQ,
+                    "Session: $session\r\n"
+                )
+            }
+        }
+        listOf(rtsp, keepalive, media).forEach { runCatching { it?.close() } }
+        decoder.close()
+        if (reason != null) Log.i(TAG, "WFD session ending: $reason")
+    }
+
     private fun runSession() {
         var failure: String? = null
         try {
@@ -340,6 +360,7 @@ internal class MiPlayWfdSession(
         const val TAG = "MiConnect"
         const val CONNECT_TIMEOUT_MS = 5000
         const val RTSP_TIMEOUT_MS = 8000
+        const val TEARDOWN_CSEQ = 4
         const val GAP_NOTE_MS = 1000
         const val GAP_WATCH_INTERVAL_MS = 250L
         const val MAX_RTSP_BYTES = 256 * 1024

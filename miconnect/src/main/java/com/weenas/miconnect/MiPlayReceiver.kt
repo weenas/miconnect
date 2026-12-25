@@ -95,10 +95,11 @@ class MiPlayReceiver(context: Context, private val listener: Listener) {
         accepting = null
     }
 
-    /** Stops just the active phone session; the listener and discovery stay available. */
+    /** Stops just the active phone session gracefully; the control channel and discovery stay available. */
     fun stopActiveSession(reason: String = "stopped by receiver"): Boolean {
         val active = synchronized(leaseLock) { leaseOwner } ?: return false
-        active.close(reason)
+        release(active, reason, removeSession = false)
+        active.requestStop(reason)
         return true
     }
 
@@ -566,19 +567,28 @@ class MiPlayReceiver(context: Context, private val listener: Listener) {
                 }
                 is Event.MediaEnded -> {
                     if (event.reason == "phone sent WFD TEARDOWN") {
-                        // Keep TCP 8899 control socket alive so the phone retains the receiver in its MiPlay list.
-                        wfd = null
-                        opened = false
-                        metadataGate.onClosed()
-                        release(this, event.reason, removeSession = false)
-                        sendNotify(MiPlayFrame(NOTIFY, nextNotifySequence(), MiPlayNotifications.scalar("state", 0)))
-                        sendNotify(MiPlayFrame(NOTIFY, nextNotifySequence(), MiPlayNotifications.scalar("state", 3)))
+                        endMediaGracefully(event.reason)
                     } else {
                         close(event.reason ?: "MiPlay WFD media leg ended")
                     }
                 }
+                is Event.ReceiverStop -> endMediaGracefully(event.reason)
             }
         }
+
+        private fun endMediaGracefully(reason: String) {
+            // Keep TCP 8899 control socket alive so the phone retains the receiver in its MiPlay list.
+            wfd?.teardown(reason)
+            wfd = null
+            opened = false
+            metadataGate.onClosed()
+            release(this, reason, removeSession = false)
+            sendNotify(MiPlayFrame(NOTIFY, nextNotifySequence(), MiPlayNotifications.scalar("state", 0)))
+            sendNotify(MiPlayFrame(NOTIFY, nextNotifySequence(), MiPlayNotifications.scalar("state", 3)))
+        }
+
+        fun requestStop(reason: String): Boolean =
+            !closed.get() && events.offer(Event.ReceiverStop(reason))
 
         fun requestRemoteControl(command: RemoteCommand): Boolean =
             reverseControlReady && !closed.get() && events.offer(Event.RemoteControl(command))
@@ -733,6 +743,7 @@ class MiPlayReceiver(context: Context, private val listener: Listener) {
         data object FirstMedia : Event
         data class RemoteControl(val command: RemoteCommand) : Event
         data class MediaEnded(val reason: String?) : Event
+        data class ReceiverStop(val reason: String) : Event
     }
 
     private enum class SafetyPhase { OFF, WAIT_PHONE_AUTH, WAIT_PHONE_ACK, SECURE }
