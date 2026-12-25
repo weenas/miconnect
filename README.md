@@ -1,5 +1,7 @@
 # miconnect
 
+[![Maven Central](https://img.shields.io/maven-central/v/com.weenas/miconnect)](https://central.sonatype.com/artifact/com.weenas/miconnect)
+
 An independent Android Kotlin library (`com.weenas.miconnect`) implementing an audio-only receiver compatible with Xiaomi MiPlay music casting.
 
 ## Clean-Room Implementation
@@ -12,6 +14,18 @@ This library is a clean-room Kotlin implementation written from wire-level proto
 - `:sample` — Minimal runnable Android/Android TV receiver application demonstrating discovery, playback via `AudioTrack`, and session lifecycle callbacks.
 
 ## Integration
+
+Add Maven Central to your repositories and the library to your app:
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("com.weenas:miconnect:0.1.0")
+}
+```
 
 Implement `MiPlayReceiver.Listener` and start `MiPlayReceiver`:
 
