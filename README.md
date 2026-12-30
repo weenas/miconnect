@@ -84,4 +84,4 @@ receiver.stopActiveSession("stopped by receiver")
 
 ## License
 
-MIT License — Copyright (c) 2026 映湾科技 (Weenas). See [LICENSE](LICENSE).
+MIT License — Copyright (c) 2026 Weenas. See [LICENSE](LICENSE).
