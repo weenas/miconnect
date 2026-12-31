@@ -5,12 +5,12 @@ import org.junit.Test
 
 class MiPlayDeviceInfoTest {
     @Test
-    fun advertisesTvDeviceTypeWithAudioOnlyCapabilities() {
+    fun advertisesScreenSoundDeviceTypeWithAudioOnlyCapabilities() {
         val fields = MiPlayDeviceInfo.fields("Living Room TV", "test-device-id")
 
         assertEquals("Living Room TV", fields["name"])
         assertEquals("test-device-id", fields["deviceId"])
-        assertEquals("2", fields["deviceType"])
+        assertEquals("16", fields["deviceType"])
         assertEquals("audio", fields["support"])
         assertEquals("0", fields["videoFlowCapacity"])
         assertEquals("1", fields["canRevCtrl"])
