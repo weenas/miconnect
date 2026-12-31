@@ -807,8 +807,8 @@ internal object MiPlayDeviceInfo {
     fun fields(name: String, deviceId: String): LinkedHashMap<String, String> = linkedMapOf(
         "name" to name,
         "model" to "com.weenas.miconnect",
-        // 2 = TV, 4 = Sound, 16 = ScreenSound. Advertise TV so senders show a TV icon.
-        "deviceType" to "2",
+        // 16 = ScreenSound (2 = TV triggers an unsupported TV remote entry in Xiaomi Control Center).
+        "deviceType" to "16",
         "deviceId" to deviceId,
         "support" to "audio",
         "mirrorMode" to "2",
