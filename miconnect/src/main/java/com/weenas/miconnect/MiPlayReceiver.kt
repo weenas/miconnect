@@ -671,22 +671,7 @@ class MiPlayReceiver(context: Context, private val listener: Listener) {
         )
 
         private fun deviceInfo(): ByteArray {
-            val fields = linkedMapOf(
-                "name" to phoneFriendlyDeviceName(),
-                "model" to "com.weenas.miconnect",
-                "deviceType" to "16",
-                "deviceId" to discovery.deviceUuid(),
-                "support" to "audio",
-                "mirrorMode" to "2",
-                "canAlonePlayCtrl" to "1",
-                "alonePlayCapacity" to "1",
-                "canHeadsetCtrl" to "0",
-                "canRevCtrl" to "1",
-                "needAblum" to "1",
-                "needLrc" to "1",
-                "needPos" to "1",
-                "videoFlowCapacity" to "0"
-            )
+            val fields = MiPlayDeviceInfo.fields(phoneFriendlyDeviceName(), discovery.deviceUuid())
             val body = java.io.ByteArrayOutputStream()
             fields.forEach { (key, value) ->
                 val name = key.toByteArray(Charsets.US_ASCII)
@@ -816,4 +801,24 @@ class MiPlayReceiver(context: Context, private val listener: Listener) {
         fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
         fun JSONObject.optStringOrNull(key: String): String? = optString(key).takeIf { it.isNotBlank() && it != "null" }
     }
+}
+
+internal object MiPlayDeviceInfo {
+    fun fields(name: String, deviceId: String): LinkedHashMap<String, String> = linkedMapOf(
+        "name" to name,
+        "model" to "com.weenas.miconnect",
+        // 2 = TV, 4 = Sound, 16 = ScreenSound. Advertise TV so senders show a TV icon.
+        "deviceType" to "2",
+        "deviceId" to deviceId,
+        "support" to "audio",
+        "mirrorMode" to "2",
+        "canAlonePlayCtrl" to "1",
+        "alonePlayCapacity" to "1",
+        "canHeadsetCtrl" to "0",
+        "canRevCtrl" to "1",
+        "needAblum" to "1",
+        "needLrc" to "1",
+        "needPos" to "1",
+        "videoFlowCapacity" to "0"
+    )
 }
